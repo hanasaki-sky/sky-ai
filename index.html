@@ -6,39 +6,36 @@
 <title>My AI Partner</title>
 <style>
   :root { --accent: #38b2ac; --text: #2d3748; }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
   body { height: 100dvh; overflow: hidden; position: relative; background: #e6fffa; background-size: cover; background-position: center; user-select: none; }
   #charImg { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 82dvh; max-width: 95vw; object-fit: contain; pointer-events: none; z-index: 1; }
   .top-ui { position: absolute; top: 16px; left: 0; right: 0; padding: 0 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; }
-  .date-badge { align-self: flex-start; background: rgba(255,255,255,0.88); padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: bold; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-  .speech-bubble { width: 92%; max-width: 420px; background: rgba(255,255,255,0.95); border: 2px solid var(--accent); border-radius: 22px; padding: 12px 18px; text-align: center; font-size: 14px; font-weight: bold; color: var(--text); box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; min-height: 50px; display: flex; align-items: center; justify-content: center; line-height: 1.4; }
-  .speech-bubble::after { content: ""; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); border-width: 10px 8px 0; border-style: solid; border-color: var(--accent) transparent transparent; }
+  .date-badge { align-self: flex-start; background: rgba(255,255,255,0.88); padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: bold; color: var(--text); }
+  .speech-bubble { width: 92%; max-width: 420px; background: rgba(255,255,255,0.95); border: 2px solid var(--accent); border-radius: 22px; padding: 12px 18px; text-align: center; font-size: 14px; font-weight: bold; color: var(--text); position: relative; min-height: 50px; display: flex; align-items: center; justify-content: center; line-height: 1.4; }
   .side-col { position: absolute; top: 32%; display: flex; flex-direction: column; gap: 18px; z-index: 20; }
   .side-left { left: 10px; align-items: flex-start; }
   .side-right { right: 10px; align-items: flex-end; }
   .menu-btn { display: flex; flex-direction: column; align-items: center; cursor: pointer; background: none; border: none; }
-  .icon-circle { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.92); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 3px 8px rgba(0,0,0,0.12); transition: transform 0.1s; }
-  .menu-btn:active .icon-circle { transform: scale(0.92); }
-  .btn-label { margin-top: -6px; background: rgba(255,255,255,0.95); padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: bold; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); white-space: nowrap; }
-  .chat-bar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 400px; background: rgba(255,255,255,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1.5px solid rgba(255,255,255,0.95); border-radius: 25px; padding: 6px 8px 6px 16px; display: none; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.12); z-index: 25; }
+  .icon-circle { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.92); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .btn-label { margin-top: -6px; background: rgba(255,255,255,0.95); padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: bold; color: var(--text); white-space: nowrap; }
+  .chat-bar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 400px; background: rgba(255,255,255,0.8); backdrop-filter: blur(8px); border: 1.5px solid #fff; border-radius: 25px; padding: 6px 8px 6px 16px; display: none; align-items: center; gap: 8px; z-index: 25; }
   .chat-bar.show { display: flex; }
   .chat-bar input { flex: 1; border: none; background: transparent; outline: none; font-size: 14px; color: var(--text); }
-  .chat-bar button { background: var(--accent); color: #fff; border: none; border-radius: 18px; padding: 7px 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .chat-bar button { background: var(--accent); color: #fff; border: none; border-radius: 18px; padding: 7px 14px; font-size: 13px; font-weight: bold; }
   .panel { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index: 30; padding: 16px; }
   .panel.open { display: flex; }
-  .panel-box { background: #fff; width: 100%; max-width: 360px; border-radius: 20px; padding: 18px; border: 2px solid var(--accent); box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 82dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .panel-box { background: #fff; width: 100%; max-width: 360px; border-radius: 20px; padding: 18px; border: 2px solid var(--accent); max-height: 82dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
   .panel-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; color: var(--accent); }
-  .close-btn { background: #edf2f7; border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer; }
+  .close-btn { background: #edf2f7; border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; }
   .add-row { display: flex; gap: 6px; }
   .add-row input { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 10px; font-size: 14px; }
   .add-row button { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 12px; font-weight: bold; }
   .item-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .item-list li { background: #f7fafc; padding: 8px 12px; border-radius: 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
   .item-list li.done span { text-decoration: line-through; color: #a0aec0; }
-  .del { color: #e53e3e; background: none; border: none; font-size: 12px; cursor: pointer; }
+  .del { color: #e53e3e; background: none; border: none; font-size: 12px; }
   .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: bold; color: #4a5568; }
-  .field input, .field select, .field textarea { padding: 8px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 13px; }
-  .hint { font-size: 11px; color: #718096; font-weight: normal; }
+  .field input, .field textarea { padding: 8px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -48,65 +45,123 @@
     <div class="speech-bubble" id="speechText">おかえり！今日も一緒に頑張ろうね！</div>
   </div>
   <div class="side-col side-left">
-    <button type="button" class="menu-btn" onclick="actionSchedule()"><div class="icon-circle">📅</div><span class="btn-label">スケジュール</span></button>
-    <button type="button" class="menu-btn" onclick="actionTodo()"><div class="icon-circle">📝</div><span class="btn-label">やることリスト</span></button>
-    <button type="button" class="menu-btn" onclick="actionSettings()"><div class="icon-circle">⚙️</div><span class="btn-label">設定</span></button>
+    <button type="button" class="menu-btn" id="btnSched"><div class="icon-circle">📅</div><span class="btn-label">スケジュール</span></button>
+    <button type="button" class="menu-btn" id="btnTodo"><div class="icon-circle">📝</div><span class="btn-label">やることリスト</span></button>
+    <button type="button" class="menu-btn" id="btnSet"><div class="icon-circle">⚙️</div><span class="btn-label">設定</span></button>
   </div>
   <div class="side-col side-right">
-    <button type="button" class="menu-btn" onclick="actionWeather()"><div class="icon-circle">⛅</div><span class="btn-label">天気予報</span></button>
-    <button type="button" class="menu-btn" onclick="actionTalk()"><div class="icon-circle">💬</div><span class="btn-label">会話</span></button>
+    <button type="button" class="menu-btn" id="btnWeather"><div class="icon-circle">⛅</div><span class="btn-label">天気予報</span></button>
+    <button type="button" class="menu-btn" id="btnTalk"><div class="icon-circle">💬</div><span class="btn-label">会話</span></button>
   </div>
   <div class="chat-bar" id="chatBar">
-    <input type="text" id="talkInput" placeholder="話しかける..." onkeypress="if(event.key==='Enter') sendTalk()">
-    <button type="button" onclick="sendTalk()">送信</button>
+    <input type="text" id="talkInput" placeholder="話しかける...">
+    <button type="button" id="btnSend">送信</button>
   </div>
   <div class="panel" id="panel-schedule">
     <div class="panel-box">
-      <div class="panel-header"><span>📅 スケジュール</span><button type="button" class="close-btn" onclick="closePanels()">×</button></div>
-      <div class="add-row"><input type="text" id="schedInput" placeholder="例: 15:00 勉強する"><button type="button" onclick="addItem('schedules','schedInput')">追加</button></div>
+      <div class="panel-header"><span>📅 スケジュール</span><button type="button" class="close-btn">×</button></div>
+      <div class="add-row"><input type="text" id="schedInput" placeholder="例: 15:00 勉強する"><button type="button" id="addSched">追加</button></div>
       <ul class="item-list" id="schedList"></ul>
     </div>
   </div>
   <div class="panel" id="panel-todo">
     <div class="panel-box">
-      <div class="panel-header"><span>📝 やることリスト</span><button type="button" class="close-btn" onclick="closePanels()">×</button></div>
-      <div class="add-row"><input type="text" id="todoInput" placeholder="例: プリントを提出する"><button type="button" onclick="addItem('todos','todoInput')">追加</button></div>
+      <div class="panel-header"><span>📝 やることリスト</span><button type="button" class="close-btn">×</button></div>
+      <div class="add-row"><input type="text" id="todoInput" placeholder="例: プリントを提出する"><button type="button" id="addTodo">追加</button></div>
       <ul class="item-list" id="todoList"></ul>
     </div>
   </div>
   <div class="panel" id="panel-weather">
     <div class="panel-box">
-      <div class="panel-header"><span>⛅ 今日の天気</span><button type="button" class="close-btn" onclick="closePanels()">×</button></div>
+      <div class="panel-header"><span>⛅ 今日の天気</span><button type="button" class="close-btn">×</button></div>
       <p id="weatherDetail" style="font-size:14px; line-height:1.6;">取得中...</p>
     </div>
   </div>
   <div class="panel" id="panel-settings">
     <div class="panel-box">
-      <div class="panel-header"><span>⚙️ キャラ・AI設定</span><button type="button" class="close-btn" onclick="closePanels()">×</button></div>
-      <div class="field"><label>キャラ立ち絵（背景透過PNG推奨）</label><input type="file" accept="image/*" onchange="uploadImg(event, 'char')"></div>
-      <div class="field"><label>背景画像</label><input type="file" accept="image/*" onchange="uploadImg(event, 'bg')"></div>
+      <div class="panel-header"><span>⚙️ キャラ・AI設定</span><button type="button" class="close-btn">×</button></div>
+      <div class="field"><label>キャラ立ち絵（背景透過PNG推奨）</label><input type="file" id="fileChar" accept="image/*"></div>
+      <div class="field"><label>背景画像</label><input type="file" id="fileBg" accept="image/*"></div>
       <div class="field"><label>キャラの性格・口調設定（AIへの指示）</label><textarea id="personaInput" rows="2">明るく元気な女の子。タメ口で親しみやすく話し、語尾に「〜だよ！」「〜ね！」をつける。</textarea></div>
-      <div class="field"><label>OpenRouter APIキー（sk-or-...）</label><input type="password" id="apiKeyInput" placeholder="sk-or-v1-..."><span class="hint">※空欄のときは簡易セリフで動きます</span></div>
+      <div class="field"><label>OpenRouter APIキー（sk-or-...）</label><input type="password" id="apiKeyInput" placeholder="sk-or-v1-..."></div>
       <div class="field"><label>テーマカラー</label><input type="color" id="colorSelect" value="#38b2ac"></div>
-      <button type="button" onclick="saveSettings()" style="background:var(--accent);color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;">保存する</button>
+      <button type="button" id="btnSave" style="background:var(--accent);color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;">保存する</button>
     </div>
   </div>
 <script>
-  const defaultChar = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='500'><rect x='75' y='80' width='150' height='380' rx='75' fill='%2381e6d9'/><circle cx='150' cy='140' r='55' fill='%23fefcbf'/><text x='150' y='300' font-size='16' text-anchor='middle' fill='%23234e52'>設定から立ち絵を選択</text></svg>";
-  let data = { persona: "明るく元気な女の子。タメ口で親しみやすく話し、語尾に「〜だよ！」「〜ね！」をつける。", apiKey: "", color: "#38b2ac", charImg: defaultChar, bgImg: "", schedules: ["16:00 課題を進める"], todos: [{ text: "ノートをまとめる", done: false }] };
-  window.onload = function() {
-    try { const saved = localStorage.getItem("aiHomeAppV5"); if (saved) data = Object.assign(data, JSON.parse(saved)); } catch(e) {}
-    updateDate(); applyDesign(); renderLists();
-    askAI("ユーザーがアプリを開きました。短く挨拶してください。", "おかえり！今日も一緒に頑張ろうね！");
+  const defChar = "data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' width='300' height='500'%3E%3Crect x='75' y='80' width='150' height='380' rx='75' fill='%2381e6d9'/%3E%3Ccircle cx='150' cy='140' r='55' fill='%23fefcbf'/%3E%3Ctext x='150' y='300' font-size='16' text-anchor='middle' fill='%23234e52'%3E設定から立ち絵を選択%3C/text%3E%3C/svg%3E";
+  let data = { persona: "明るく元気な女の子。タメ口で親しみやすく話し、語尾に「〜だよ！」「〜ね！」をつける。", apiKey: "", color: "#38b2ac", charImg: defChar, bgImg: "", schedules: ["16:00 課題を進める"], todos: [{ text: "ノートをまとめる", done: false }] };
+  try { const s = localStorage.getItem("aiHomeV8"); if (s) data = Object.assign(data, JSON.parse(s)); } catch(e) {}
+  function save() { try { localStorage.setItem("aiHomeV8", JSON.stringify(data)); } catch(e) {} }
+  function say(t) { document.getElementById("speechText").innerText = t; }
+  function apply() {
+    document.getElementById("charImg").src = data.charImg || defChar;
+    if (data.bgImg) document.body.style.backgroundImage = "url(" + data.bgImg + ")";
+    document.documentElement.style.setProperty("--accent", data.color);
+    document.getElementById("personaInput").value = data.persona;
+    document.getElementById("apiKeyInput").value = data.apiKey;
+    document.getElementById("colorSelect").value = data.color;
+  }
+  async function askAI(p, fb) {
+    if (!data.apiKey) { say(fb); return; }
+    say("…");
+    try {
+      const r = await fetch("https://openrouter.ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + data.apiKey.trim() },
+        body: JSON.stringify({ model: "openrouter/free", messages: [{ role: "system", content: "あなたはユーザーのパートナーキャラクターです。次の設定になりきって日本語で返答してください。【性格・口調】" + data.persona + " 【重要ルール】吹き出しに表示するため、必ず40文字以内の1文だけで短く自然に答えること。ト書きや括弧は不要。" }, { role: "user", content: p }], max_tokens: 100 })
+      });
+      const j = await r.json();
+      say(j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content.trim() : fb);
+    } catch(e) { say(fb); }
+  }
+  function render() {
+    const sl = document.getElementById("schedList"); sl.innerHTML = "";
+    data.schedules.forEach((v, i) => {
+      const li = document.createElement("li"); const sp = document.createElement("span"); sp.innerText = v;
+      const b = document.createElement("button"); b.className = "del"; b.innerText = "削除";
+      b.onclick = () => { data.schedules.splice(i, 1); save(); render(); };
+      li.append(sp, b); sl.appendChild(li);
+    });
+    const tl = document.getElementById("todoList"); tl.innerHTML = "";
+    data.todos.forEach((v, i) => {
+      const li = document.createElement("li"); if (v.done) li.className = "done";
+      const sp = document.createElement("span"); sp.innerText = (v.done ? "☑ " : "☐ ") + v.text;
+      sp.onclick = () => { data.todos[i].done = !data.todos[i].done; save(); render(); };
+      const b = document.createElement("button"); b.className = "del"; b.innerText = "削除";
+      b.onclick = () => { data.todos.splice(i, 1); save(); render(); };
+      li.append(sp, b); tl.appendChild(li);
+    });
+  }
+  const d = new Date(); const days = ["日","月","火","水","木","金","土"];
+  document.getElementById("dateText").innerText = (d.getMonth()+1) + "月" + d.getDate() + "日 (" + days[d.getDay()] + ")";
+  apply(); render();
+  askAI("ユーザーがアプリを開きました。短く挨拶して。", "おかえり！今日も一緒に頑張ろうね！");
+  document.querySelectorAll(".close-btn").forEach(b => b.onclick = () => document.querySelectorAll(".panel").forEach(p => p.classList.remove("open")));
+  document.getElementById("btnSched").onclick = () => { document.getElementById("panel-schedule").classList.add("open"); askAI("スケジュールボタンを押しました。予定（" + (data.schedules.join("、") || "なし") + "）に触れつつ一言。", "スケジュールを確認するね！"); };
+  document.getElementById("btnTodo").onclick = () => { document.getElementById("panel-todo").classList.add("open"); askAI("やることリストを開きました。残り（" + (data.todos.filter(x => !x.done).map(x => x.text).join("、") || "なし") + "）に触れつつ一言。", "やることリストを開くよ！"); };
+  document.getElementById("btnSet").onclick = () => { document.getElementById("panel-settings").classList.add("open"); askAI("設定画面を開きました。一言どうぞ。", "どんなふうにイメチェンする？"); };
+  document.getElementById("btnWeather").onclick = async () => {
+    document.getElementById("panel-weather").classList.add("open");
+    const bx = document.getElementById("weatherDetail");
+    try {
+      const r = await fetch("https://open-meteo.com");
+      const w = await r.json();
+      const mx = w.daily.temperature_2m_max[0], mn = w.daily.temperature_2m_min[0], pp = w.daily.precipitation_probability_max[0];
+      bx.innerText = "今日の予報：最高 " + mx + "℃ / 最低 " + mn + "℃（降水確率 " + pp + "%）";
+      askAI("今日の天気は最高" + mx + "℃、最低" + mn + "℃、降水確率" + pp + "%です。短くアドバイスして。", "今日は最高" + mx + "℃、最低" + mn + "℃みたいだよ！");
+    } catch(e) { bx.innerText = "天気取得失敗"; say("うまく天気が取れなかったみたい…"); }
   };
-  function save() { try { localStorage.setItem("aiHomeAppV5", JSON.stringify(data)); } catch(e) {} }
-  function updateDate() { const d = new Date(); const days = ["日","月","火","水","木","金","土"]; document.getElementById("dateText").innerText = (d.getMonth()+1) + "月" + d.getDate() + "日 (" + days[d.getDay()] + ")"; }
-  function say(text) { document.getElementById("speechText").innerText = text; }
-onclick="delItem('schedules'," + i + ")">削除"; }).join("");
-document.getElementById("todoList").innerHTML = data.todos.map(function(t, i) { return "" + (t.done?"☑":"☐") + " " + t.text + "<button type='button' class='del' onclick="delItem('todos'," + i + ")">削除"; }).join("");
-}
-function addItem(type, inputId) { const el = document.getElementById(inputId); if (!el.value.trim()) return; if (type === "schedules") data.schedules.push(el.value.trim()); else data.todos.push({ text: el.value.trim(), done: false }); el.value = ""; save(); renderLists(); }
-function toggleTodo(i) { data.todos[i].done = !data.todos[i].done; save(); renderLists(); }
-function delItem(type, i) { data[type].splice(i, 1); save(); renderLists(); }
-function uploadImg(e, target) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(ev) { if (target === "char") data.charImg = ev.target.result; else data.bgImg = ev.target.result; applyDesign(); }; reader.readAsDataURL(file); }
-function saveSettings() { data.persona = document.getElementById("personaInput").value; data.apiKey = document.getElementById("apiKeyInput").value; data.color = document.getElementById("colorSelect").value; save(); applyDesign(); closePanels(); askAI("設定を保存しました。新しい設定での最初のひとことを言って！", "設定を保存したよ！どうかな？"); }
+  document.getElementById("btnTalk").onclick = () => { const cb = document.getElementById("chatBar"); cb.classList.toggle("show"); if (cb.classList.contains("show")) { document.getElementById("talkInput").focus(); askAI("会話バーを開きました。「どうしたの？」と促す一言を。", "なあに？何でも話しかけて！"); } };
+  const doSend = () => { const inp = document.getElementById("talkInput"); const m = inp.value.trim(); if (!m) return; inp.value = ""; askAI("ユーザーの発言：「" + m + "」", "えへへ、そうなんだね！"); };
+  document.getElementById("btnSend").onclick = doSend;
+  document.getElementById("talkInput").onkeypress = e => { if (e.key === "Enter") doSend(); };
+  document.getElementById("addSched").onclick = () => { const i = document.getElementById("schedInput"); if (!i.value.trim()) return; data.schedules.push(i.value.trim()); i.value = ""; save(); render(); };
+  document.getElementById("addTodo").onclick = () => { const i = document.getElementById("todoInput"); if (!i.value.trim()) return; data.todos.push({ text: i.value.trim(), done: false }); i.value = ""; save(); render(); };
+  const up = (e, t) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { if (t === "char") data.charImg = ev.target.result; else data.bgImg = ev.target.result; apply(); }; r.readAsDataURL(f); };
+  document.getElementById("fileChar").onchange = e => up(e, "char");
+  document.getElementById("fileBg").onchange = e => up(e, "bg");
+  document.getElementById("btnSave").onclick = () => { data.persona = document.getElementById("personaInput").value; data.apiKey = document.getElementById("apiKeyInput").value; data.color = document.getElementById("colorSelect").value; save(); apply(); document.querySelectorAll(".panel").forEach(p => p.classList.remove("open")); askAI("設定を保存しました。最初のひとことを言って！", "設定を保存したよ！どうかな？"); };
+</script>
+</body>
+</html>
