@@ -103,19 +103,35 @@
     document.getElementById("colorSelect").value = data.color;
   }
   async function askAI(p, fb) {
-    if (!data.apiKey) { say(fb); return; }
+    if (!data.apiKey || !data.apiKey.trim()) { say(fb); return; }
     say("…");
     const u1 = "https://openrouter" + ".ai/api/v1/chat/completions";
     try {
       const r = await fetch(u1, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + data.apiKey.trim() },
-        body: JSON.stringify({ model: "openrouter/free", messages: [{ role: "system", content: "あなたはユーザーのパートナーキャラクターです。次の設定になりきって日本語で返答してください。【性格・口調】" + data.persona + " 【重要ルール】吹き出しに表示するため、必ず40文字以内の1文だけで短く自然に答えること。ト書きや括弧は不要。" }, { role: "user", content: p }], max_tokens: 100 })
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + data.apiKey.trim(),
+          "HTTP-Referer": location.href,
+          "X-Title": "My AI Partner"
+        },
+        body: JSON.stringify({
+          model: "google/gemma-3-27b-it:free",
+          messages: [
+            { role: "system", content: "あなたはユーザーのパートナーキャラクターです。次の設定になりきって日本語で返答してください。【性格・口調】" + data.persona + " 【重要ルール】吹き出しに表示するため、必ず40文字以内の1文だけで短く自然に答えること。" },
+            { role: "user", content: p }
+          ],
+          max_tokens: 300
+        })
       });
       const j = await r.json();
-      if (j.error) { say("AIエラー: " + (j.error.message || "設定を確認してね")); return; }
-      say(j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content.trim() : fb);
-    } catch(e) { say(fb); }
+      if (j.error) { say("エラー: " + (j.error.message || "少し待ってね")); return; }
+      const msg = j.choices && j.choices[0] && j.choices[0].message;
+      const txt = (msg && (msg.content || msg.reasoning)) || "";
+      say(txt ? txt.trim().split("\n")[0] : fb);
+    } catch(e) {
+      say(fb);
+    }
   }
   function render() {
     const sl = document.getElementById("schedList"); sl.innerHTML = "";
@@ -168,4 +184,5 @@
 </script>
 </body>
 </html>
+
 
