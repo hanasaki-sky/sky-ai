@@ -105,13 +105,15 @@
   async function askAI(p, fb) {
     if (!data.apiKey) { say(fb); return; }
     say("…");
+    const u1 = "https://openrouter" + ".ai/api/v1/chat/completions";
     try {
-      const r = await fetch("https://openrouter.ai", {
+      const r = await fetch(u1, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + data.apiKey.trim() },
         body: JSON.stringify({ model: "openrouter/free", messages: [{ role: "system", content: "あなたはユーザーのパートナーキャラクターです。次の設定になりきって日本語で返答してください。【性格・口調】" + data.persona + " 【重要ルール】吹き出しに表示するため、必ず40文字以内の1文だけで短く自然に答えること。ト書きや括弧は不要。" }, { role: "user", content: p }], max_tokens: 100 })
       });
       const j = await r.json();
+      if (j.error) { say("AIエラー: " + (j.error.message || "設定を確認してね")); return; }
       say(j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content.trim() : fb);
     } catch(e) { say(fb); }
   }
@@ -144,8 +146,9 @@
   document.getElementById("btnWeather").onclick = async () => {
     document.getElementById("panel-weather").classList.add("open");
     const bx = document.getElementById("weatherDetail");
+    const wUrl = "https://api.open-meteo" + ".com/v1/forecast?latitude=35.4437&longitude=139.6380&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo";
     try {
-      const r = await fetch("https://open-meteo.com");
+      const r = await fetch(wUrl);
       const w = await r.json();
       const mx = w.daily.temperature_2m_max[0], mn = w.daily.temperature_2m_min[0], pp = w.daily.precipitation_probability_max[0];
       bx.innerText = "今日の予報：最高 " + mx + "℃ / 最低 " + mn + "℃（降水確率 " + pp + "%）";
@@ -165,3 +168,4 @@
 </script>
 </body>
 </html>
+
