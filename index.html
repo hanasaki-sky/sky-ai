@@ -88,7 +88,7 @@
       <button type="button" id="btnSave" style="background:var(--accent);color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;">保存する</button>
     </div>
   </div>
-<script>
+  <script>
   const defChar = "data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' width='300' height='500'%3E%3Crect x='75' y='80' width='150' height='380' rx='75' fill='%2381e6d9'/%3E%3Ccircle cx='150' cy='140' r='55' fill='%23fefcbf'/%3E%3Ctext x='150' y='300' font-size='16' text-anchor='middle' fill='%23234e52'%3E設定から立ち絵を選択%3C/text%3E%3C/svg%3E";
   let data = { persona: "明るく元気な女の子。タメ口で親しみやすく話し、語尾に「〜だよ！」「〜ね！」をつける。", apiKey: "", color: "#38b2ac", charImg: defChar, bgImg: "", schedules: ["16:00 課題を進める"], todos: [{ text: "ノートをまとめる", done: false }] };
   try {
@@ -124,32 +124,34 @@
     if (!data.apiKey || !data.apiKey.trim()) { say(fb); return; }
     say("…");
     const u1 = "https://openrouter" + ".ai/api/v1/chat/completions";
-    try {
-      const r = await fetch(u1, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + data.apiKey.trim(),
-          "HTTP-Referer": location.href,
-          "X-Title": "My AI Partner"
-        },
-        body: JSON.stringify({
-          model: "google/gemma-3-27b-it:free",
-          messages: [
-            { role: "system", content: "あなたはユーザーのパートナーキャラクターです。次の設定になりきって日本語で返答してください。【性格・口調】" + data.persona + " 【重要ルール】吹き出しに表示するため、必ず40文字以内の1文だけで短く自然に答えること。" },
-            { role: "user", content: p }
-          ],
-          max_tokens: 300
-        })
-      });
-      const j = await r.json();
-      if (j.error) { say("エラー: " + (j.error.message || "少し待ってね")); return; }
-      const msg = j.choices && j.choices[0] && j.choices[0].message;
-      const txt = (msg && (msg.content || msg.reasoning)) || "";
-      say(txt ? txt.trim().split("\n")[0] : fb);
-    } catch(e) {
-      say(fb);
+    const freeModels = ["meta-llama/llama-3.3-70b-instruct:free", "mistralai/mistral-small-3.1-24b-instruct:free", "openrouter/free"];
+    for (let m of freeModels) {
+      try {
+        const r = await fetch(u1, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + data.apiKey.trim(),
+            "HTTP-Referer": location.href,
+            "X-Title": "My AI Partner"
+          },
+          body: JSON.stringify({
+            model: m,
+            messages: [
+              { role: "system", content: "あなたはユーザーのパートナーキャラクターです。次の設定になりきって日本語で返答してください。【性格・口調】" + data.persona + " 【重要ルール】吹き出しに表示するため、必ず40文字以内の1文だけで短く自然に答えること。" },
+              { role: "user", content: p }
+            ],
+            max_tokens: 400
+          })
+        });
+        const j = await r.json();
+        if (j.error) continue;
+        const msg = j.choices && j.choices[0] && j.choices[0].message;
+        const txt = (msg && msg.content) ? msg.content.trim().split("\n")[0] : "";
+        if (txt) { say(txt); return; }
+      } catch(e) {}
     }
+    say(fb);
   }
   function render() {
     const sl = document.getElementById("schedList"); sl.innerHTML = "";
