@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My AI Partner</title>
+<style>
+  :root { --accent: #38b2ac; --text: #2d3748; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", sans-serif; }
+  body { height: 100dvh; overflow: hidden; position: relative; background: #e6fffa; background-size: cover; background-position: center; user-select: none; }
+  #charImg { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 82dvh; max-width: 95vw; object-fit: contain; pointer-events: none; z-index: 1; }
+  .top-ui { position: absolute; top: 16px; left: 0; right: 0; padding: 0 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; }
+  .date-badge { align-self: flex-start; background: rgba(255,255,255,0.88); padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: bold; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .speech-bubble { width: 92%; max-width: 420px; background: rgba(255,255,255,0.95); border: 2px solid var(--accent); border-radius: 22px; padding: 12px 18px; text-align: center; font-size: 14px; font-weight: bold; color: var(--text); box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; min-height: 50px; display: flex; align-items: center; justify-content: center; line-height: 1.4; }
+  .speech-bubble::after { content: ""; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); border-width: 10px 8px 0; border-style: solid; border-color: var(--accent) transparent transparent; }
+  .side-col { position: absolute; top: 32%; display: flex; flex-direction: column; gap: 18px; z-index: 10; }
+  .side-left { left: 10px; align-items: flex-start; }
+  .side-right { right: 10px; align-items: flex-end; }
+  .menu-btn { display: flex; flex-direction: column; align-items: center; cursor: pointer; background: none; border: none; }
+  .icon-circle { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.92); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 3px 8px rgba(0,0,0,0.12); transition: transform 0.1s; }
+  .menu-btn:active .icon-circle { transform: scale(0.92); }
+  .btn-label { margin-top: -6px; background: rgba(255,255,255,0.95); padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: bold; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); white-space: nowrap; }
+  .chat-bar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 400px; background: rgba(255,255,255,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1.5px solid rgba(255,255,255,0.95); border-radius: 25px; padding: 6px 8px 6px 16px; display: none; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.12); z-index: 15; }
+  .chat-bar.show { display: flex; }
+  .chat-bar input { flex: 1; border: none; background: transparent; outline: none; font-size: 14px; color: var(--text); }
+  .chat-bar button { background: var(--accent); color: #fff; border: none; border-radius: 18px; padding: 7px 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .panel { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index: 30; padding: 16px; }
+  .panel.open { display: flex; }
+  .panel-box { background: #fff; width: 100%; max-width: 360px; border-radius: 20px; padding: 18px; border: 2px solid var(--accent); box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 82dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; color: var(--accent); }
+  .close-btn { background: #edf2f7; border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer; }
+  .add-row { display: flex; gap: 6px; }
+  .add-row input { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 10px; font-size: 14px; }
+  .add-row button { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 12px; font-weight: bold; }
+  .item-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .item-list li { background: #f7fafc; padding: 8px 12px; border-radius: 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .item-list li.done span { text-decoration: line-through; color: #a0aec0; }
+  .del { color: #e53e3e; background: none; border: none; font-size: 12px; cursor: pointer; }
+  .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: bold; color: #4a5568; }
+  .field input, .field select, .field textarea { padding: 8px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 13px; }
+  .hint { font-size: 11px; color: #718096; font-weight: normal; }
+</style>
+</head>
+<body>
+  <img id="charImg" src="" alt="Character">
+  <div class="top-ui">
+    <div class="date-badge" id="dateText">12月13日 (日)</div>
+    <div class="speech-bubble" id="speechText">おかえり！今日も一緒に頑張ろうね！</div>
+  </div>
+  <div class="side-col side-left">
+    <button class="menu-btn" onclick="actionSchedule()"><div class="icon-circle">📅</div><span class="btn-label">スケジュール</span></button>
+    <button class="menu-btn" onclick="actionTodo()"><div class="icon-circle">📝</div><span class="btn-label">やることリスト</span></button>
+    <button class="menu-btn" onclick="actionSettings()"><div class="icon-circle">⚙️</div><span class="btn-label">設定</span></button>
+  </div>
+  <div class="side-col side-right">
+    <button class="menu-btn" onclick="actionWeather()"><div class="icon-circle">⛅</div><span class="btn-label">天気予報</span></button>
+    <button class="menu-btn" onclick="actionTalk()"><div class="icon-circle">💬</div><span class="btn-label">会話</span></button>
+  </div>
+  <div class="chat-bar" id="chatBar">
+    <input type="text" id="talkInput" placeholder="話しかける..." onkeypress="if(event.key==='Enter') sendTalk()">
+    <button onclick="sendTalk()">送信</button>
+  </div>
+  <div class="panel" id="panel-schedule">
+    <div class="panel-box">
+      <div class="panel-header"><span>📅 スケジュール</span><button class="close-btn" onclick="closePanels()">×</button></div>
+      <div class="add-row"><input type="text" id="schedInput" placeholder="例: 15:00 勉強する"><button onclick="addItem('schedules','schedInput')">追加</button></div>
+      <ul class="item-list" id="schedList"></ul>
+    </div>
+  </div>
+  <div class="panel" id="panel-todo">
+    <div class="panel-box">
+      <div class="panel-header"><span>📝 やることリスト</span><button class="close-btn" onclick="closePanels()">×</button></div>
+      <div class="add-row"><input type="text" id="todoInput" placeholder="例: プリントを提出する"><button onclick="addItem('todos','todoInput')">追加</button></div>
+      <ul class="item-list" id="todoList"></ul>
+    </div>
+  </div>
+  <div class="panel" id="panel-weather">
+    <div class="panel-box">
+      <div class="panel-header"><span>⛅ 今日の天気</span><button class="close-btn" onclick="closePanels()">×</button></div>
+      <p id="weatherDetail" style="font-size:14px; line-height:1.6;">取得中...</p>
+    </div>
+  </div>
+  <div class="panel" id="panel-settings">
+    <div class="panel-box">
+      <div class="panel-header"><span>⚙️ キャラ・AI設定</span><button class="close-btn" onclick="closePanels()">×</button></div>
+      <div class="field"><label>キャラ立ち絵（背景透過PNG推奨）</label><input type="file" accept="image/*" onchange="uploadImg(event, 'char')"></div>
+      <div class="field"><label>背景画像</label><input type="file" accept="image/*" onchange="uploadImg(event, 'bg')"></div>
+      <div class="field"><label>キャラの性格・口調設定（AIへの指示）</label><textarea id="personaInput" rows="2">明るく元気な女の子。タメ口で親しみやすく話し、語尾に「〜だよ！」「〜ね！」をつける。</textarea></div>
+      <div class="field"><label>OpenRouter APIキー（sk-or-...）</label><input type="password" id="apiKeyInput" placeholder="sk-or-v1-..."><span class="hint">※空欄のときは簡易セリフで動きます</span></div>
+      <div class="field"><label>テーマカラー</label><input type="color" id="colorSelect" value="#38b2ac"></div>
+      <button onclick="saveSettings()" style="background:var(--accent);color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;">保存する</button>
+    </div>
+  </div>
+<script>
+  const defaultChar = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='500'><rect x='75' y='80' width='150' height='380' rx='75' fill='%2381e6d9'/><circle cx='150' cy='140' r='55' fill='%23fefcbf'/><text x='150' y='300' font-size='16' text-anchor='middle' fill='%23234e52'>設定から立ち絵を選択</text></svg>";
+  let data = { persona: "明るく元気な女の子。タメ口で親しみやすく話し、語尾に「〜だよ！」「〜ね！」をつける。", apiKey: "", color: "#38b2ac", charImg: defaultChar, bgImg: "", schedules: ["16:00 課題を進める"], todos: [{ text: "ノートをまとめる", done: false }] };
+  window.onload = () => { const saved = localStorage.getItem("aiHomeAppV4"); if (saved) data = { ...data, ...JSON.parse(saved) }; updateDate(); applyDesign(); renderLists(); askAI("ユーザーがアプリを開きました。短く挨拶してください。", "おかえり！今日も一緒に頑張ろうね！"); };
+  function save() { localStorage.setItem("aiHomeAppV4", JSON.stringify(data)); }
+  function updateDate() { const d = new Date(); const days = ["日","月","火","水","木","金","土"]; document.getElementById("dateText").innerText = `${d.getMonth()+1}月${d.getDate()}日 (${days[d.getDay()]})`; }
+  function say(text) { document.getElementById("speechText").innerText = text; }
+
+function addItem(type, inputId) { const el = document.getElementById(inputId); if (!el.value.trim()) return; if (type === "schedules") data.schedules.push(el.value.trim()); else data.todos.push({ text: el.value.trim(), done: false }); el.value = ""; save(); renderLists(); }
+function toggleTodo(i) { data.todos[i].done = !data.todos[i].done; save(); renderLists(); }
+function delItem(type, i) { data[type].splice(i, 1); save(); renderLists(); }
+function uploadImg(e, target) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { if (target === "char") data.charImg = ev.target.result; else data.bgImg = ev.target.result; applyDesign(); }; reader.readAsDataURL(file); }
+function saveSettings() { data.persona = document.getElementById("personaInput").value; data.apiKey = document.getElementById("apiKeyInput").value; data.color = document.getElementById("colorSelect").value; save(); applyDesign(); closePanels(); askAI("設定を保存しました。新しい設定での最初のひとことを言って！", "設定を保存したよ！どうかな？"); }
