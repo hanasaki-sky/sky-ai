@@ -91,12 +91,30 @@
 <script>
   const defChar = "data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' width='300' height='500'%3E%3Crect x='75' y='80' width='150' height='380' rx='75' fill='%2381e6d9'/%3E%3Ccircle cx='150' cy='140' r='55' fill='%23fefcbf'/%3E%3Ctext x='150' y='300' font-size='16' text-anchor='middle' fill='%23234e52'%3E設定から立ち絵を選択%3C/text%3E%3C/svg%3E";
   let data = { persona: "明るく元気な女の子。タメ口で親しみやすく話し、語尾に「〜だよ！」「〜ね！」をつける。", apiKey: "", color: "#38b2ac", charImg: defChar, bgImg: "", schedules: ["16:00 課題を進める"], todos: [{ text: "ノートをまとめる", done: false }] };
-  try { const s = localStorage.getItem("aiHomeV8"); if (s) data = Object.assign(data, JSON.parse(s)); } catch(e) {}
-  function save() { try { localStorage.setItem("aiHomeV8", JSON.stringify(data)); } catch(e) {} }
+  try {
+    const k = localStorage.getItem("aiHome_key"); if (k) data.apiKey = k;
+    const p = localStorage.getItem("aiHome_persona"); if (p) data.persona = p;
+    const c = localStorage.getItem("aiHome_color"); if (c) data.color = c;
+    const ch = localStorage.getItem("aiHome_char"); if (ch) data.charImg = ch;
+    const bg = localStorage.getItem("aiHome_bg"); if (bg) data.bgImg = bg;
+    const sc = localStorage.getItem("aiHome_sched"); if (sc) data.schedules = JSON.parse(sc);
+    const td = localStorage.getItem("aiHome_todo"); if (td) data.todos = JSON.parse(td);
+  } catch(e) {}
+  function save() {
+    try {
+      localStorage.setItem("aiHome_key", data.apiKey);
+      localStorage.setItem("aiHome_persona", data.persona);
+      localStorage.setItem("aiHome_color", data.color);
+      localStorage.setItem("aiHome_sched", JSON.stringify(data.schedules));
+      localStorage.setItem("aiHome_todo", JSON.stringify(data.todos));
+      if (data.charImg) localStorage.setItem("aiHome_char", data.charImg);
+      if (data.bgImg) localStorage.setItem("aiHome_bg", data.bgImg);
+    } catch(e) { alert("画像のサイズが大きすぎるため、別の画像を選んでみてください！"); }
+  }
   function say(t) { document.getElementById("speechText").innerText = t; }
   function apply() {
     document.getElementById("charImg").src = data.charImg || defChar;
-    if (data.bgImg) document.body.style.backgroundImage = "url(" + data.bgImg + ")";
+    document.body.style.backgroundImage = data.bgImg ? "url(" + data.bgImg + ")" : "none";
     document.documentElement.style.setProperty("--accent", data.color);
     document.getElementById("personaInput").value = data.persona;
     document.getElementById("apiKeyInput").value = data.apiKey;
@@ -177,7 +195,25 @@
   document.getElementById("talkInput").onkeypress = e => { if (e.key === "Enter") doSend(); };
   document.getElementById("addSched").onclick = () => { const i = document.getElementById("schedInput"); if (!i.value.trim()) return; data.schedules.push(i.value.trim()); i.value = ""; save(); render(); };
   document.getElementById("addTodo").onclick = () => { const i = document.getElementById("todoInput"); if (!i.value.trim()) return; data.todos.push({ text: i.value.trim(), done: false }); i.value = ""; save(); render(); };
-  const up = (e, t) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { if (t === "char") data.charImg = ev.target.result; else data.bgImg = ev.target.result; apply(); }; r.readAsDataURL(f); };
+  const up = (e, t) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement("canvas");
+        const maxH = t === "char" ? 900 : 1000;
+        const scale = Math.min(1, maxH / img.height);
+        cv.width = img.width * scale; cv.height = img.height * scale;
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        const compressed = t === "char" ? cv.toDataURL("image/png") : cv.toDataURL("image/jpeg", 0.75);
+        if (t === "char") data.charImg = compressed; else data.bgImg = compressed;
+        apply();
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  };
   document.getElementById("fileChar").onchange = e => up(e, "char");
   document.getElementById("fileBg").onchange = e => up(e, "bg");
   document.getElementById("btnSave").onclick = () => { data.persona = document.getElementById("personaInput").value; data.apiKey = document.getElementById("apiKeyInput").value; data.color = document.getElementById("colorSelect").value; save(); apply(); document.querySelectorAll(".panel").forEach(p => p.classList.remove("open")); askAI("設定を保存しました。最初のひとことを言って！", "設定を保存したよ！どうかな？"); };
